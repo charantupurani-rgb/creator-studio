@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Studio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --surface: #18181c;
+  --surface2: #222228;
+  --surface3: #2a2a32;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0eff5;
+  --text2: #9997ab;
+  --text3: #6a6878;
+  --accent: #7c6ff7;
+  --accent2: #a78bfa;
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --green: #4ade80;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* LAYOUT */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; min-width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.main { flex: 1; padding: 2rem; overflow-y: auto; max-width: 900px; }
+
+/* SIDEBAR */
+.logo { padding: 0 1.25rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+.logo-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.nav-section { padding: 0 0.75rem; margin-bottom: 0.5rem; }
+.nav-label { font-size: 10px; font-weight: 500; color: var(--text3); letter-spacing: 0.08em; padding: 0 0.5rem; margin-bottom: 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; font-size: 13.5px; color: var(--text2); border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(124,111,247,0.15); color: var(--accent2); }
+.nav-icon { width: 18px; font-size: 15px; flex-shrink: 0; }
+.sidebar-footer { margin-top: auto; padding: 1rem 1.25rem 0; border-top: 1px solid var(--border); }
+.powered { font-size: 11px; color: var(--text3); }
+
+/* PANELS */
+.panel { display: none; animation: fadeIn 0.2s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.panel-header { margin-bottom: 1.75rem; }
+.panel-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+.panel-desc { font-size: 14px; color: var(--text2); margin-top: 4px; line-height: 1.6; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.card-title { font-size: 12px; font-weight: 500; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 10px; }
+
+/* FORM ELEMENTS */
+textarea, input[type="text"], select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 13px;
+  outline: none; transition: border-color 0.15s; resize: vertical;
+}
+textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; font-family: 'DM Sans', sans-serif; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6a5ef5; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-block { width: 100%; justify-content: center; padding: 12px; }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* CHIPS */
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); font-size: 12px; font-weight: 500; cursor: pointer; background: var(--surface2); color: var(--text2); transition: all 0.15s; }
+.chip:hover { border-color: var(--border2); color: var(--text); }
+.chip.sel { background: rgba(124,111,247,0.18); border-color: var(--accent); color: var(--accent2); }
+.chip.teal.sel { background: rgba(45,212,191,0.12); border-color: var(--teal); color: var(--teal); }
+
+/* OUTPUT */
+.output-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; min-height: 60px; color: var(--text); }
+.output-box.loading { color: var(--text3); font-style: italic; }
+.output-label { font-size: 11px; font-weight: 500; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 6px; }
+.output-section { margin-top: 1rem; }
+
+/* DIFF VIEW */
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1rem; }
+.diff-box { }
+.diff-box h4 { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.05em; }
+.diff-orig { border-color: var(--border) !important; opacity: 0.7; }
+.diff-new { border-color: rgba(45,212,191,0.4) !important; }
+
+/* STYLE GRID */
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.style-grid::-webkit-scrollbar { width: 4px; }
+.style-grid::-webkit-scrollbar-track { background: var(--surface2); border-radius: 2px; }
+.style-grid::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+.style-card { padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; background: var(--surface2); font-size: 11px; text-align: center; }
+.style-card:hover { border-color: var(--border2); }
+.style-card.sel { border-color: var(--accent); background: rgba(124,111,247,0.1); }
+.style-card .si { font-size: 20px; margin-bottom: 4px; }
+.style-card .sn { font-weight: 500; color: var(--text); font-size: 11px; }
+.style-card .sd { color: var(--text3); font-size: 10px; margin-top: 2px; line-height: 1.3; }
+.style-card.sel .sn { color: var(--accent2); }
+
+/* UPLOAD */
+.upload-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 2rem; text-align: center; cursor: pointer; transition: all 0.15s; margin-bottom: 12px; }
+.upload-zone:hover { border-color: var(--accent); background: rgba(124,111,247,0.04); }
+.upload-zone input { display: none; }
+.upload-zone .uz-icon { font-size: 32px; margin-bottom: 8px; }
+.upload-zone p { font-size: 13px; color: var(--text2); }
+.upload-zone .uz-file { font-size: 13px; font-weight: 500; color: var(--teal); margin-top: 6px; }
+
+/* NEWS */
+.news-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.news-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.news-card .nc-cat { font-size: 10px; font-weight: 500; color: var(--accent2); letter-spacing: 0.06em; margin-bottom: 5px; }
+.news-card .nc-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.45; margin-bottom: 4px; }
+.news-card .nc-meta { font-size: 11px; color: var(--text3); }
+.news-loading { text-align: center; padding: 2rem; color: var(--text3); font-size: 14px; }
+.news-level-tabs { display: flex; gap: 6px; margin-bottom: 1rem; }
+.nl-tab { padding: 7px 16px; border-radius: 100px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--surface2); color: var(--text2); transition: all 0.15s; }
+.nl-tab.active { background: rgba(251,191,36,0.15); border-color: var(--amber); color: var(--amber); }
+
+/* HASHTAG */
+.hash-platform { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1rem; }
+.hash-col { }
+.hash-col h4 { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.hash-platform-badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 10px; font-weight: 600; }
+.ig-badge { background: rgba(251,113,133,0.18); color: var(--rose); }
+.fb-badge { background: rgba(96,165,250,0.18); color: #60a5fa; }
+.hash-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.hash-tag { padding: 4px 10px; border-radius: 100px; font-size: 12px; background: var(--surface3); color: var(--text2); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
+.hash-tag:hover { color: var(--text); border-color: var(--border2); }
+.hash-tag.copied { color: var(--teal); border-color: var(--teal); }
+
+/* BADGE */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 10px; font-weight: 500; }
+.badge-purple { background: rgba(124,111,247,0.18); color: var(--accent2); }
+.badge-green { background: rgba(74,222,128,0.15); color: var(--green); }
+
+/* COPY BTN */
+.copy-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+.copy-btn { background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 10px; font-size: 11px; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.copy-btn:hover { color: var(--text); border-color: var(--border2); }
+
+/* PROMPT PREVIEW */
+.prompt-preview { background: var(--surface3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; color: var(--text3); line-height: 1.5; margin-bottom: 12px; }
+
+/* SPINNER */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; overflow-x: auto; padding: 0.75rem; border-right: none; border-bottom: 1px solid var(--border); }
+  .logo, .sidebar-footer, .nav-label { display: none; }
+  .nav-section { padding: 0; display: flex; gap: 4px; }
+  .nav-item { white-space: nowrap; padding: 7px 10px; }
+  .main { padding: 1rem; }
+  .diff-grid, .hash-platform, .news-grid, .row2, .row3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-name">Creator Studio<br>Pro</div>
+    <div class="logo-sub">AI-Powered Content Tools</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Tools</div>
+    <button class="nav-item active" onclick="showPanel('translator', this)">
+      <span class="nav-icon">🌐</span> Translator
+    </button>
+    <button class="nav-item" onclick="showPanel('captions', this)">
+      <span class="nav-icon">🎙️</span> Captions
+    </button>
+    <button class="nav-item" onclick="showPanel('imagegen', this)">
+      <span class="nav-icon">🎨</span> Image Generator
+    </button>
+    <button class="nav-item" onclick="showPanel('news', this)">
+      <span class="nav-icon">📰</span> Trending News
+    </button>
+    <button class="nav-item" onclick="showPanel('hashtags', this)">
+      <span class="nav-icon">#️⃣</span> SEO Hashtags
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="powered">Powered by Claude AI</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ===== TRANSLATOR ===== -->
+  <div id="panel-translator" class="panel active">
+    <div class="panel-header">
+      <div class="panel-title">Telugu ↔ English Translator</div>
+      <div class="panel-desc">Translate between Telugu and English. Preserves tone, context & nuance.</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Translation direction</label>
+        <div class="chip-group" id="trans-dir-group">
+          <span class="chip sel" data-val="te-en" onclick="selectChip(this,'trans-dir-group')">తెలుగు → English</span>
+          <span class="chip" data-val="en-te" onclick="selectChip(this,'trans-dir-group')">English → తెలుగు</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tone / Style</label>
+        <div class="chip-group" id="trans-tone-group">
+          <span class="chip sel" data-val="natural" onclick="selectChip(this,'trans-tone-group')">Natural</span>
+          <span class="chip" data-val="formal" onclick="selectChip(this,'trans-tone-group')">Formal</span>
+          <span class="chip" data-val="casual" onclick="selectChip(this,'trans-tone-group')">Casual</span>
+          <span class="chip" data-val="poetic" onclick="selectChip(this,'trans-tone-group')">Poetic</span>
+          <span class="chip" data-val="business" onclick="selectChip(this,'trans-tone-group')">Business</span>
+          <span class="chip" data-val="social media" onclick="selectChip(this,'trans-tone-group')">Social Media</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Your text</label>
+        <textarea id="trans-input" rows="5" placeholder="Type or paste your text here..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" id="trans-btn" onclick="doTranslate()">
+        <span class="spinner" id="trans-spin" style="display:none"></span>
+        Translate
+      </button>
+    </div>
+
+    <div id="trans-result" style="display:none">
+      <div class="diff-grid">
+        <div class="diff-box">
+          <h4>ORIGINAL</h4>
+          <div class="output-box diff-orig" id="trans-orig"></div>
+        </div>
+        <div class="diff-box">
+          <h4>TRANSLATION</h4>
+          <div class="output-box diff-new" id="trans-out"></div>
+          <div class="copy-row"><button class="copy-btn" onclick="copyText('trans-out')">Copy</button></div>
+        </div>
+      </div>
+      <div class="output-section">
+        <div class="output-label">NOTES & CONTEXT</div>
+        <div class="output-box" id="trans-notes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CAPTIONS ===== -->
+  <div id="panel-captions" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Vernacular Caption Generator</div>
+      <div class="panel-desc">Upload an image or video and generate captions in Indian languages for social media.</div>
+    </div>
+
+    <div class="card">
+      <label class="upload-zone" id="cap-upload-zone">
+        <input type="file" id="cap-file" accept="image/*,video/*" onchange="handleCapFile(this)">
+        <div class="uz-icon">📂</div>
+        <p>Click to upload image or video</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:3px">JPG, PNG, MP4, MOV · Or describe below</p>
+        <div class="uz-file" id="cap-filename"></div>
+      </label>
+
+      <div class="field">
+        <label>Or describe your image / video content</label>
+        <textarea id="cap-desc" rows="3" placeholder="E.g. A plate of biryani with garnish, shot from above on a wooden table..."></textarea>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Caption style</label>
+          <select id="cap-style">
+            <option value="Instagram post">Instagram Post</option>
+            <option value="YouTube description">YouTube Description</option>
+            <option value="Facebook post">Facebook Post</option>
+            <option value="WhatsApp status">WhatsApp Status</option>
+            <option value="product description">Product Description</option>
+            <option value="motivational">Motivational</option>
+            <option value="humorous and witty">Humorous / Witty</option>
+            <option value="poetic and lyrical">Poetic / Lyrical</option>
+            <option value="news headline">News Headline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Caption length</label>
+          <select id="cap-length">
+            <option value="very short (1 line)">Very short (1 line)</option>
+            <option value="short (2-3 lines)" selected>Short (2-3 lines)</option>
+            <option value="medium (4-6 lines)">Medium (4-6 lines)</option>
+            <option value="long paragraph">Long paragraph</option>
+            <option value="3 variations">3 Variations</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Languages (select all you need)</label>
+        <div class="chip-group" id="cap-lang-group">
+          <span class="chip teal sel" data-val="Telugu" onclick="toggleMultiChip(this)">తెలుగు</span>
+          <span class="chip teal" data-val="Hindi" onclick="toggleMultiChip(this)">हिंदी</span>
+          <span class="chip teal" data-val="Tamil" onclick="toggleMultiChip(this)">தமிழ்</span>
+          <span class="chip teal" data-val="Kannada" onclick="toggleMultiChip(this)">ಕನ್ನಡ</span>
+          <span class="chip teal" data-val="Malayalam" onclick="toggleMultiChip(this)">മലയാളം</span>
+          <span class="chip teal" data-val="Marathi" onclick="toggleMultiChip(this)">मराठी</span>
+          <span class="chip teal" data-val="Bengali" onclick="toggleMultiChip(this)">বাংলা</span>
+          <span class="chip teal" data-val="Gujarati" onclick="toggleMultiChip(this)">ગુજરાતી</span>
+          <span class="chip teal" data-val="Punjabi" onclick="toggleMultiChip(this)">ਪੰਜਾਬੀ</span>
+          <span class="chip teal" data-val="English" onclick="toggleMultiChip(this)">English</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Extra instructions (optional)</label>
+        <input type="text" id="cap-extra" placeholder="E.g. Include hashtags, mention the brand name, keep it festive...">
+      </div>
+      <button class="btn btn-primary btn-block" id="cap-btn" onclick="doCaption()">
+        <span class="spinner" id="cap-spin" style="display:none"></span>
+        Generate Captions
+      </button>
+    </div>
+
+    <div id="cap-result" style="display:none">
+      <div class="output-label">GENERATED CAPTIONS</div>
+      <div class="output-box" id="cap-out"></div>
+      <div class="copy-row"><button class="copy-btn" onclick="copyText('cap-out')">Copy all</button></div>
+    </div>
+  </div>
+
+  <!-- ===== IMAGE GENERATOR ===== -->
+  <div id="panel-imagegen" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">AI Image Prompt Generator</div>
+      <div class="panel-desc">Choose a style, add your content, and get a ready-to-use prompt for Midjourney, DALL·E, or Stable Diffusion — with vernacular language text built in.</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Design style (choose one)</label>
+        <div class="style-grid" id="img-style-grid"></div>
+        <div id="img-style-preview" class="prompt-preview" style="display:none"></div>
+      </div>
+
+      <div class="field">
+        <label>Your content / subject</label>
+        <textarea id="img-content" rows="3" placeholder="E.g. A woman in traditional silk saree holding marigold flowers at sunrise..."></textarea>
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <label>Text language in image</label>
+          <select id="img-lang">
+            <option value="none">No text</option>
+            <option value="Telugu" selected>Telugu</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Malayalam">Malayalam</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mood</label>
+          <select id="img-mood">
+            <option value="">Any</option>
+            <option value="vibrant and energetic">Vibrant</option>
+            <option value="calm and serene">Calm</option>
+            <option value="dark and moody">Dark & Moody</option>
+            <option value="warm and nostalgic">Nostalgic</option>
+            <option value="futuristic">Futuristic</option>
+            <option value="playful and fun">Playful</option>
+            <option value="luxurious and elegant">Luxurious</option>
+            <option value="dramatic and cinematic">Cinematic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Aspect ratio</label>
+          <select id="img-ratio">
+            <option value="1:1 square">Square 1:1</option>
+            <option value="16:9 landscape">Landscape 16:9</option>
+            <option value="9:16 portrait">Stories 9:16</option>
+            <option value="4:5 portrait">4:5 Portrait</option>
+            <option value="21:9 cinematic">Cinematic 21:9</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Text to show in image (optional)</label>
+        <input type="text" id="img-text-content" placeholder="E.g. 'Ugadi Subhakankshalu' — will be written in the selected language style">
+      </div>
+
+      <div class="field">
+        <label>Extra details</label>
+        <input type="text" id="img-extra" placeholder="E.g. Festival lighting, golden hour, traditional jewellery, Hyderabad background...">
+      </div>
+
+      <button class="btn btn-primary btn-block" id="img-btn" onclick="doImagePrompt()">
+        <span class="spinner" id="img-spin" style="display:none"></span>
+        Generate Image Prompt
+      </button>
+    </div>
+
+    <div id="img-result" style="display:none">
+      <div class="output-section">
+        <div class="output-label">MAIN PROMPT <span class="badge badge-purple">Copy → Paste in Midjourney / DALL·E</span></div>
+        <div class="output-box" id="img-main-prompt"></div>
+        <div class="copy-row"><button class="copy-btn" onclick="copyText('img-main-prompt')">Copy prompt</button></div>
+      </div>
+      <div class="output-section">
+        <div class="output-label">NEGATIVE PROMPT</div>
+        <div class="output-box" id="img-neg-prompt"></div>
+        <div class="copy-row"><button class="copy-btn" onclick="copyText('img-neg-prompt')">Copy</button></div>
+      </div>
+      <div class="output-section">
+        <div class="output-label">2 STYLE VARIATIONS</div>
+        <div class="output-box" id="img-variations"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NEWS ===== -->
+  <div id="panel-news" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Trending News</div>
+      <div class="panel-desc">Get curated trending topics at state, national, and global level for content ideas.</div>
+    </div>
+
+    <div class="card">
+      <div class="row2">
+        <div class="field">
+          <label>State / Region (for state news)</label>
+          <select id="news-state">
+            <option value="Telangana">Telangana</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Punjab">Punjab</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Delhi">Delhi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="news-cat">
+            <option value="general">General</option>
+            <option value="politics">Politics</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="sports">Sports</option>
+            <option value="technology">Technology</option>
+            <option value="business">Business</option>
+            <option value="health">Health</option>
+            <option value="culture and festivals">Culture & Festivals</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="news-btn" onclick="doNews()">
+        <span class="spinner" id="news-spin" style="display:none"></span>
+        Fetch Trending Topics
+      </button>
+    </div>
+
+    <div id="news-result" style="display:none">
+      <div class="news-level-tabs">
+        <button class="nl-tab active" onclick="showNewsLevel('state',this)" id="nl-state">State</button>
+        <button class="nl-tab" onclick="showNewsLevel('national',this)" id="nl-national">National</button>
+        <button class="nl-tab" onclick="showNewsLevel('global',this)" id="nl-global">Global</button>
+      </div>
+      <div id="news-state-content" class="news-level-content">
+        <div class="news-grid" id="news-state-grid"></div>
+      </div>
+      <div id="news-national-content" class="news-level-content" style="display:none">
+        <div class="news-grid" id="news-national-grid"></div>
+      </div>
+      <div id="news-global-content" class="news-level-content" style="display:none">
+        <div class="news-grid" id="news-global-grid"></div>
+      </div>
+      <div class="output-section">
+        <div class="output-label">CONTENT IDEAS FROM THESE TRENDS</div>
+        <div class="output-box" id="news-ideas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HASHTAGS ===== -->
+  <div id="panel-hashtags" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">SEO Hashtag Generator</div>
+      <div class="panel-desc">Generate optimized hashtag sets for Instagram and Facebook separately.</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Topic / Content description</label>
+        <textarea id="hash-topic" rows="3" placeholder="Describe your post, product, or content topic..."></textarea>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Niche / Industry</label>
+          <select id="hash-niche">
+            <option value="general lifestyle">General / Lifestyle</option>
+            <option value="food and cooking">Food & Cooking</option>
+            <option value="fashion and beauty">Fashion & Beauty</option>
+            <option value="travel">Travel</option>
+            <option value="fitness and health">Fitness & Health</option>
+            <option value="technology">Technology</option>
+            <option value="business and entrepreneurship">Business</option>
+            <option value="education">Education</option>
+            <option value="entertainment and movies">Entertainment</option>
+            <option value="culture and traditions">Culture & Traditions</option>
+            <option value="politics">Politics</option>
+            <option value="sports">Sports</option>
+            <option value="real estate">Real Estate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target language audience</label>
+          <select id="hash-lang">
+            <option value="English global">English (Global)</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Tamil">Tamil</option>
+            <option value="mixed English and Telugu">Mixed English + Telugu</option>
+            <option value="mixed English and Hindi">Mixed English + Hindi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Post goal</label>
+          <select id="hash-goal">
+            <option value="maximum reach">Maximum reach</option>
+            <option value="community engagement">Community engagement</option>
+            <option value="brand awareness">Brand awareness</option>
+            <option value="lead generation">Lead generation</option>
+            <option value="viral potential">Viral potential</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Location focus</label>
+          <select id="hash-loc">
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="South India">South India</option>
+            <option value="India national">India (National)</option>
+            <option value="global">Global</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="hash-btn" onclick="doHashtags()">
+        <span class="spinner" id="hash-spin" style="display:none"></span>
+        Generate Hashtags
+      </button>
+    </div>
+
+    <div id="hash-result" style="display:none">
+      <div class="hash-platform">
+        <div class="hash-col">
+          <h4><span class="hash-platform-badge ig-badge">Instagram</span> · Click to copy tags</h4>
+          <div class="hash-tags" id="hash-ig-tags"></div>
+          <div class="copy-row" style="margin-top:8px"><button class="copy-btn" onclick="copyHashAll('ig')">Copy all for IG</button></div>
+        </div>
+        <div class="hash-col">
+          <h4><span class="hash-platform-badge fb-badge">Facebook</span> · Click to copy tags</h4>
+          <div class="hash-tags" id="hash-fb-tags"></div>
+          <div class="copy-row" style="margin-top:8px"><button class="copy-btn" onclick="copyHashAll('fb')">Copy all for FB</button></div>
+        </div>
+      </div>
+      <div class="output-section">
+        <div class="output-label">SEO STRATEGY NOTES</div>
+        <div class="output-box" id="hash-notes"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ===== STYLES DATA =====
+const IMG_STYLES = [
+  {id:'photorealistic',icon:'📷',name:'Photorealistic',desc:'Ultra HD, DSLR',prompt:'photorealistic, ultra-detailed, DSLR photography, natural lighting, 8K resolution, hyperrealistic, sharp focus'},
+  {id:'watercolor',icon:'🎨',name:'Watercolor',desc:'Soft brush strokes',prompt:'watercolor painting, soft brush strokes, translucent layers, artistic, pastel tones, wet-on-wet technique, hand-painted'},
+  {id:'anime',icon:'🌸',name:'Anime',desc:'Japanese animation',prompt:'anime art style, Studio Ghibli inspired, cel shading, vibrant colors, detailed anime illustration, manga aesthetics'},
+  {id:'oilpainting',icon:'🖌️',name:'Oil Painting',desc:'Classical fine art',prompt:'oil painting, thick impasto brushwork, Renaissance style, rich textures, classical art, museum quality, old masters'},
+  {id:'minimalist',icon:'◻️',name:'Minimalist',desc:'Clean & negative space',prompt:'minimalist design, clean lines, flat colors, simple geometric shapes, modern aesthetic, lots of white space, elegant'},
+  {id:'cyberpunk',icon:'🌆',name:'Cyberpunk',desc:'Neon futuristic city',prompt:'cyberpunk aesthetic, neon lights, futuristic dystopia, rain-slicked streets, holographic displays, blade runner inspired, glowing'},
+  {id:'inkart',icon:'✒️',name:'Ink Art',desc:'Bold hand-drawn lines',prompt:'ink illustration, bold outlines, hand-drawn style, detailed crosshatching, graphic novel aesthetic, black ink on white'},
+  {id:'vintage',icon:'📼',name:'Vintage / Retro',desc:'70s-80s retro feel',prompt:'vintage retro style, 1970s aesthetic, film grain, faded warm colors, retro typography, nostalgic, analog photography feel'},
+  {id:'flatdesign',icon:'🟦',name:'Flat Design',desc:'Modern UI-style',prompt:'flat design illustration, bold colors, no shadows, geometric shapes, modern UI aesthetics, vector art style, clean'},
+  {id:'fantasy',icon:'🐉',name:'Fantasy Art',desc:'Epic & magical',prompt:'epic fantasy art, magical atmosphere, dramatic lighting, detailed world-building, mythical elements, digital painting, ethereal'},
+  {id:'mughal',icon:'🕌',name:'Mughal / Indian',desc:'Traditional Indian art',prompt:'Mughal miniature painting style, intricate floral patterns, Indian traditional art, gold leaf accents, jewel tones, hand-painted borders, classical Deccani style'},
+  {id:'papercut',icon:'✂️',name:'Paper Cut',desc:'Layered paper effect',prompt:'paper cut art style, layered paper, depth shadows, geometric cutouts, craft paper texture, shadow box effect, 3D paper art'},
+  {id:'surrealism',icon:'🌀',name:'Surrealism',desc:'Dream-like & impossible',prompt:'surrealist art, dreamlike imagery, Salvador Dali inspired, impossible scenarios, melting reality, ethereal atmosphere, metaphysical'},
+  {id:'pixelart',icon:'🎮',name:'Pixel Art',desc:'8-bit retro game',prompt:'pixel art, 8-bit style, retro game aesthetics, pixelated, limited color palette, video game sprite art, isometric'},
+  {id:'bokeh',icon:'✨',name:'Bokeh / Dreamy',desc:'Soft focus glow',prompt:'bokeh photography, shallow depth of field, dreamy soft glow, lens flare, fairy lights blur, cinematic warmth, romantic lighting'},
+  {id:'3drender',icon:'🔮',name:'3D Render',desc:'CGI & glossy surfaces',prompt:'3D render, CGI, ray tracing, glossy surfaces, volumetric lighting, octane render, hyper-realistic 3D, studio lighting'},
+  {id:'popart',icon:'💥',name:'Pop Art',desc:'Warhol-inspired bold',prompt:'pop art style, Andy Warhol inspired, bold primary colors, halftone dots, comic book lines, flat graphic, high contrast'},
+  {id:'sketch',icon:'✏️',name:'Pencil Sketch',desc:'Hand-drawn pencil art',prompt:'pencil sketch, graphite drawing, hand-drawn lines, hatching and shading, sketchbook style, artistic rough strokes, detailed pencil work'},
+  {id:'cinematic',icon:'🎬',name:'Cinematic',desc:'Movie still quality',prompt:'cinematic photography, movie still, dramatic lighting, anamorphic lens, golden ratio composition, film look, color graded, depth of field'},
+  {id:'isometric',icon:'📐',name:'Isometric',desc:'3D geometric diagrams',prompt:'isometric illustration, 3D geometric, flat isometric art, clean vector, game asset style, top-down 3D view, colorful isometric design'},
+  {id:'concept',icon:'🚀',name:'Concept Art',desc:'Sci-fi & game art',prompt:'concept art, sci-fi environment, detailed world-building, professional game art, matte painting style, atmospheric perspective'},
+  {id:'bauhaus',icon:'⬢',name:'Bauhaus',desc:'Geometric & modernist',prompt:'Bauhaus design style, primary colors, geometric shapes, modernist composition, functional art, grid-based layout, bold typography'},
+  {id:'mandala',icon:'🔯',name:'Mandala / Rangoli',desc:'Sacred geometry',prompt:'intricate mandala art, rangoli-inspired, sacred geometry, symmetrical patterns, vibrant colors, detailed ornamental, spiritual'},
+  {id:'grunge',icon:'🎸',name:'Grunge / Gritty',desc:'Raw textured aesthetic',prompt:'grunge aesthetic, distressed textures, raw photography, gritty urban, moody dark tones, street art influence, aged and worn'},
+  {id:'cottagecore',icon:'🌿',name:'Cottagecore',desc:'Soft nature & pastoral',prompt:'cottagecore aesthetic, soft natural lighting, wildflowers, pastoral countryside, cottagecore illustration, dreamy nature, warm earth tones'},
+  {id:'glassmorphism',icon:'🔷',name:'Glassmorphism',desc:'Frosted glass UI',prompt:'glassmorphism design, frosted glass effect, translucent surfaces, soft background blur, modern UI aesthetic, light reflection'},
+  {id:'doubleexposure',icon:'🌓',name:'Double Exposure',desc:'Layered photograph blend',prompt:'double exposure photography, silhouette merged with landscape, artistic photo blend, creative compositing, ethereal overlap effect'},
+  {id:'goldfoil',icon:'✨',name:'Gold Foil',desc:'Luxury gold aesthetics',prompt:'gold foil illustration, luxury gold accents, metallic gold details, premium aesthetic, dark background with gold, embossed gold effect'},
+];
+
+let selectedStyle = null;
+let capFile = null;
+let newsData = {};
+
+// ===== NAVIGATION =====
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ===== CHIP HELPERS =====
+function selectChip(el, groupId) {
+  document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function toggleMultiChip(el) {
+  el.classList.toggle('sel');
+}
+function getChipVal(groupId) {
+  const el = document.querySelector(`#${groupId} .chip.sel`);
+  return el ? el.dataset.val : '';
+}
+function getMultiChipVals(groupId) {
+  return [...document.querySelectorAll(`#${groupId} .chip.sel`)].map(c => c.dataset.val);
+}
+
+// ===== FILE UPLOAD =====
+function handleCapFile(input) {
+  if (input.files[0]) {
+    capFile = input.files[0];
+    document.getElementById('cap-filename').textContent = '✓ ' + capFile.name;
+  }
+}
+
+// ===== COPY HELPERS =====
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).catch(() => {});
+  const btn = event.target;
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 1500);
+}
+
+// ===== STYLE GRID =====
+function renderStyleGrid() {
+  const grid = document.getElementById('img-style-grid');
+  grid.innerHTML = IMG_STYLES.map(s => `
+    <div class="style-card" id="sc-${s.id}" onclick="selectStyle('${s.id}')">
+      <div class="si">${s.icon}</div>
+      <div class="sn">${s.name}</div>
+      <div class="sd">${s.desc}</div>
+    </div>`).join('');
+}
+function selectStyle(id) {
+  selectedStyle = IMG_STYLES.find(s => s.id === id);
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('sc-' + id).classList.add('sel');
+  const p = document.getElementById('img-style-preview');
+  p.style.display = '';
+  p.textContent = '📌 ' + selectedStyle.name + ': ' + selectedStyle.prompt;
+}
+
+// ===== CLAUDE API =====
+async function callClaude(system, user, maxTokens = 1200) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: 'user', content: user }]
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content?.[0]?.text || '';
+}
+
+function setLoading(btnId, spinId, loading) {
+  const btn = document.getElementById(btnId);
+  const spin = document.getElementById(spinId);
+  btn.disabled = loading;
+  spin.style.display = loading ? 'inline-block' : 'none';
+}
+
+// ===== TRANSLATOR =====
+async function doTranslate() {
+  const text = document.getElementById('trans-input').value.trim();
+  if (!text) return alert('Please enter text to translate.');
+  const dir = getChipVal('trans-dir-group');
+  const tone = getChipVal('trans-tone-group');
+  setLoading('trans-btn', 'trans-spin', true);
+  try {
+    const dirLabel = dir === 'te-en' ? 'Telugu to English' : 'English to Telugu';
+    const raw = await callClaude(
+      `You are an expert ${dirLabel} translator. Respond ONLY in JSON with keys: translation (the translated text), notes (2-3 sentences about cultural nuances, idioms or translation choices). No preamble, no markdown.`,
+      `Translate this with a ${tone} tone:\n\n${text}`
+    );
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    document.getElementById('trans-orig').textContent = text;
+    document.getElementById('trans-out').textContent = parsed.translation;
+    document.getElementById('trans-notes').textContent = parsed.notes;
+    document.getElementById('trans-result').style.display = '';
+  } catch(e) { alert('Error: ' + e.message); }
+  setLoading('trans-btn', 'trans-spin', false);
+}
+
+// ===== CAPTIONS =====
+async function doCaption() {
+  const desc = document.getElementById('cap-desc').value.trim();
+  const langs = getMultiChipVals('cap-lang-group');
+  if (!desc && !capFile) return alert('Please describe your content or upload a file.');
+  if (langs.length === 0) return alert('Select at least one language.');
+  const style = document.getElementById('cap-style').value;
+  const length = document.getElementById('cap-length').value;
+  const extra = document.getElementById('cap-extra').value;
+  setLoading('cap-btn', 'cap-spin', true);
+  try {
+    const result = await callClaude(
+      `You are a social media expert fluent in all Indian languages. Generate captions NATIVELY in the actual script of each language (never transliterate). Format: **Language:** caption. Separate each by blank line.`,
+      `Generate a ${length} ${style} caption for:\n"${desc || capFile?.name || 'uploaded media'}"\nLanguages: ${langs.join(', ')}\n${extra ? 'Extra: ' + extra : ''}`,
+      1500
+    );
+    document.getElementById('cap-out').textContent = result;
+    document.getElementById('cap-result').style.display = '';
+  } catch(e) { alert('Error: ' + e.message); }
+  setLoading('cap-btn', 'cap-spin', false);
+}
+
+// ===== IMAGE GENERATOR =====
+async function doImagePrompt() {
+  const content = document.getElementById('img-content').value.trim();
+  if (!content) return alert('Please describe your image content.');
+  if (!selectedStyle) return alert('Please select a design style.');
+  const lang = document.getElementById('img-lang').value;
+  const mood = document.getElementById('img-mood').value;
+  const ratio = document.getElementById('img-ratio').value;
+  const textContent = document.getElementById('img-text-content').value;
+  const extra = document.getElementById('img-extra').value;
+  setLoading('img-btn', 'img-spin', true);
+  try {
+    const raw = await callClaude(
+      `You are a professional AI image prompt engineer for Midjourney and DALL-E. Respond ONLY in JSON with: mainPrompt (optimized prompt string), negativePrompt (what to exclude), variation1 (alternative prompt 1), variation2 (alternative prompt 2). No preamble, no markdown fences.`,
+      `Style: ${selectedStyle.name} — ${selectedStyle.prompt}\nContent: ${content}\n${mood ? 'Mood: ' + mood : ''}\nAspect ratio: ${ratio}\n${lang !== 'none' ? 'Include ' + lang + ' script text elements in design' : ''}\n${textContent ? 'Text to show: "' + textContent + '" in ' + lang + ' style' : ''}\n${extra ? 'Extra: ' + extra : ''}`,
+      1500
+    );
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const p = JSON.parse(clean);
+    document.getElementById('img-main-prompt').textContent = p.mainPrompt;
+    document.getElementById('img-neg-prompt').textContent = p.negativePrompt;
+    document.getElementById('img-variations').textContent = `Variation 1:\n${p.variation1}\n\nVariation 2:\n${p.variation2}`;
+    document.getElementById('img-result').style.display = '';
+  } catch(e) { alert('Error: ' + e.message); }
+  setLoading('img-btn', 'img-spin', false);
+}
+
+// ===== NEWS =====
+async function doNews() {
+  const state = document.getElementById('news-state').value;
+  const cat = document.getElementById('news-cat').value;
+  setLoading('news-btn', 'news-spin', true);
+  try {
+    const raw = await callClaude(
+      `You are a news curator. Respond ONLY in JSON with: state (array of 6 news items for the given state), national (array of 6 India national news items), global (array of 6 global news items), contentIdeas (3-4 creative content ideas based on these trends). Each news item: {title, category, summary, time}. Keep titles concise and factual. No preamble, no markdown.`,
+      `Generate trending ${cat} news topics for: State=${state}, National=India, Global. Date context: 2025. Make them realistic, diverse and relevant.`,
+      2000
+    );
+    const clean = raw.replace(/```json|```/g, '').trim();
+    newsData = JSON.parse(clean);
+    renderNewsGrid('state', newsData.state);
+    renderNewsGrid('national', newsData.national);
+    renderNewsGrid('global', newsData.global);
+    document.getElementById('news-ideas').textContent = Array.isArray(newsData.contentIdeas) ? newsData.contentIdeas.join('\n\n') : newsData.contentIdeas;
+    document.getElementById('news-result').style.display = '';
+  } catch(e) { alert('Error: ' + e.message); }
+  setLoading('news-btn', 'news-spin', false);
+}
+
+function renderNewsGrid(level, items) {
+  const grid = document.getElementById(`news-${level}-grid`);
+  grid.innerHTML = (items || []).map(item => `
+    <div class="news-card">
+      <div class="nc-cat">${item.category || 'News'}</div>
+      <div class="nc-title">${item.title}</div>
+      <div class="nc-meta">${item.summary || ''}</div>
+    </div>`).join('');
+}
+
+function showNewsLevel(level, btn) {
+  document.querySelectorAll('.news-level-content').forEach(c => c.style.display = 'none');
+  document.querySelectorAll('.nl-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`news-${level}-content`).style.display = '';
+  btn.classList.add('active');
+}
+
+// ===== HASHTAGS =====
+let igTags = [], fbTags = [];
+
+async function doHashtags() {
+  const topic = document.getElementById('hash-topic').value.trim();
+  if (!topic) return alert('Please describe your content topic.');
+  const niche = document.getElementById('hash-niche').value;
+  const lang = document.getElementById('hash-lang').value;
+  const goal = document.getElementById('hash-goal').value;
+  const loc = document.getElementById('hash-loc').value;
+  setLoading('hash-btn', 'hash-spin', true);
+  try {
+    const raw = await callClaude(
+      `You are an expert social media SEO strategist. Respond ONLY in JSON: instagram (array of 30 hashtags with # symbol, mix of high/medium/low competition), facebook (array of 15 hashtags optimized for Facebook reach), notes (2-3 sentences on strategy). No preamble, no markdown.`,
+      `Topic: ${topic}\nNiche: ${niche}\nLanguage audience: ${lang}\nGoal: ${goal}\nLocation: ${loc}\nCreate highly targeted hashtags that maximize reach for this specific audience.`,
+      1200
+    );
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const data = JSON.parse(clean);
+    igTags = data.instagram || [];
+    fbTags = data.facebook || [];
+    renderHashTags('hash-ig-tags', igTags, 'ig');
+    renderHashTags('hash-fb-tags', fbTags, 'fb');
+    document.getElementById('hash-notes').textContent = data.notes || '';
+    document.getElementById('hash-result').style.display = '';
+  } catch(e) { alert('Error: ' + e.message); }
+  setLoading('hash-btn', 'hash-spin', false);
+}
+
+function renderHashTags(containerId, tags, platform) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = tags.map((tag, i) => `
+    <span class="hash-tag" data-tag="${tag}" data-platform="${platform}" data-idx="${i}" onclick="copyOneTag(this)">${tag}</span>`).join('');
+}
+
+function copyOneTag(el) {
+  navigator.clipboard.writeText(el.dataset.tag).catch(() => {});
+  el.classList.add('copied');
+  setTimeout(() => el.classList.remove('copied'), 1000);
+}
+
+function copyHashAll(platform) {
+  const tags = platform === 'ig' ? igTags : fbTags;
+  navigator.clipboard.writeText(tags.join(' ')).catch(() => {});
+  const btn = event.target;
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = platform === 'ig' ? 'Copy all for IG' : 'Copy all for FB', 1500);
+}
+
+// ===== INIT =====
+renderStyleGrid();
+</script>
+</body>
+</html>
